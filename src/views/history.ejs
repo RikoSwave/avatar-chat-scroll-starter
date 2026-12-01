@@ -1,0 +1,65 @@
+<!-- 
+Name:
+Description: 
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar Chat History</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <h1>Avatar Chat History</h1>
+
+    <p id="loading-status" aria-live="polite"></p>
+
+    <!-- The scrolling box. The server renders the newest <%= pageSize %> messages here, newest at the bottom. -->
+    <main id="chat" data-next-offset="<%= messages.length %>">
+        <% if (messages.length === 0) { %>
+            <p class="empty">No messages yet. (If you expected messages, check your getMessages() function.)</p>
+        <% } %>
+        <% messages.forEach((message) => { %>
+            <%- include("partials/message", { message }) %>
+        <% }) %>
+    </main>
+
+    <!-- Copy this template for every message you load with fetch(). -->
+    <template id="message-template">
+        <article class="message">
+            <img class="avatar" src="" alt="">
+            <div class="bubble">
+                <header>
+                    <span class="username"></span>
+                    <time class="sent-at"></time>
+                </header>
+                <p class="content"></p>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        // EXTRA CREDIT: Start at the bottom of #chat. Load OLDER messages when the user scrolls near the top.
+        // Follow the steps in the README (Extra Credit):
+
+        // 1) Grab #chat, #message-template, and #loading-status.
+        //    Store chat.dataset.nextOffset as a Number in nextOffset. Create isLoading (false) and hasMore (true).
+
+        // 2) Scroll #chat to the bottom so the newest message is showing when the page opens.
+
+        // 3) Write a function named prependMessage(message) that copies the template,
+        //    fills it in, and adds it to the TOP of #chat.
+
+        // 4) Write an async function named loadOlderMessages() that:
+        //    - stops right away if isLoading is true or hasMore is false
+        //    - fetches /api/messages?offset=${nextOffset}&limit=10&order=newest
+        //    - prepends each message WITHOUT making the chat jump (see the README)
+        //    - updates nextOffset and hasMore
+        //    - shows "You've reached the beginning of the chat." when hasMore is false
+
+        // 5) Listen for "scroll" on #chat. When the user is within 100px of the TOP, call loadOlderMessages().
+
+    </script>
+</body>
+</html>

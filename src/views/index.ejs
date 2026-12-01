@@ -1,0 +1,67 @@
+<!-- 
+Name:
+Description: 
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Avatar Chat</title>
+    <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+    <h1>Avatar Chat</h1>
+
+    <!-- The scrolling box. The server renders the first <%= pageSize %> messages here. -->
+    <main id="chat" data-next-offset="<%= messages.length %>">
+        <% if (messages.length === 0) { %>
+            <p class="empty">No messages yet. (If you expected messages, check your getMessages() function.)</p>
+        <% } %>
+        <% messages.forEach((message) => { %>
+            <%- include("partials/message", { message }) %>
+        <% }) %>
+    </main>
+
+    <p id="loading-status" aria-live="polite"></p>
+
+    <!-- Copy this template for every message you load with fetch(). -->
+    <template id="message-template">
+        <article class="message">
+            <img class="avatar" src="" alt="">
+            <div class="bubble">
+                <header>
+                    <span class="username"></span>
+                    <time class="sent-at"></time>
+                </header>
+                <p class="content"></p>
+            </div>
+        </article>
+    </template>
+
+    <script>
+        // YOU WRITE THIS SCRIPT. Load more messages when the user scrolls near the bottom of #chat.
+        // Follow the steps in the README (Part 4):
+
+        // 1) Grab #chat, #message-template, and #loading-status.
+        //    Store the starting offset from chat.dataset.nextOffset as a Number in nextOffset.
+        //    Create isLoading (false) and hasMore (true).
+
+        // 2) Write a function named addMessage(message) that copies the template,
+        //    fills in the avatar, username, time, and content, and appends it to #chat.
+
+        // 3) Write an async function named loadMoreMessages() that:
+        //    - stops right away if isLoading is true or hasMore is false
+        //    - sets isLoading to true and shows "Loading more messages..."
+        //    - fetches /api/messages?offset=${nextOffset}&limit=10
+        //    - calls addMessage() for each message
+        //    - updates nextOffset and hasMore from the response
+        //    - shows "You've reached the end of the chat." when hasMore is false, otherwise clears the status
+        //    - sets isLoading back to false
+
+        // 4) Listen for "scroll" on #chat. When the user is within 100px of the bottom (the refresh point),
+        //    call loadMoreMessages().
+
+    </script>
+</body>
+</html>

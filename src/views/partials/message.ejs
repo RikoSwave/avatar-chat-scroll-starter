@@ -1,0 +1,11 @@
+<%# Provided: one chat message. The <template> in index.ejs uses the same markup. %>
+<article class="message">
+    <img class="avatar" src="<%= message.avatarUrl || '/img/default-avatar.svg' %>" alt="<%= message.sender %>">
+    <div class="bubble">
+        <header>
+            <span class="username"><%= message.sender %></span>
+            <time class="sent-at"><%= new Date(message.sent_at).toLocaleString() %></time>
+        </header>
+        <p class="content"><%= message.body %></p>
+    </div>
+</article>
