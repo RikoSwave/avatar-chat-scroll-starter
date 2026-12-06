@@ -45,11 +45,29 @@ Description:
 
         // 1) Grab #chat, #message-template, and #loading-status.
         //    Store chat.dataset.nextOffset as a Number in nextOffset. Create isLoading (false) and hasMore (true).
+        const chat = document.getElementById("chat");
+        const template = document.getElementById("message-template");
+        const loadingStatus = document.getElementById("loading-status");
+
+        let nextOffset = Number(chat.dataset.nextOffset);
+        let isLoading = false;
+        let hasMore = true;
 
         // 2) Scroll #chat to the bottom so the newest message is showing when the page opens.
+        chat.scrollTop = chat.scrollHeight;
 
         // 3) Write a function named prependMessage(message) that copies the template,
         //    fills it in, and adds it to the TOP of #chat.
+        function prependMessage(message) {
+            const copy = template.content.cloneNode(true);
+            const avatar = copy.querySelector(".avatar");
+            avatar.src = message.avatarUrl || "/img/default-avatar.svg";
+            avatar.alt = message.sender;
+            copy.querySelector(".username").textContent = message.sender;
+            copy.querySelector(".sent-at").textContent = new Date(message.sent_at).toLocaleString();
+            copy.querySelector(".content").textContent = message.body;
+            chat.prepend(copy);
+        }
 
         // 4) Write an async function named loadOlderMessages() that:
         //    - stops right away if isLoading is true or hasMore is false
@@ -57,8 +75,41 @@ Description:
         //    - prepends each message WITHOUT making the chat jump (see the README)
         //    - updates nextOffset and hasMore
         //    - shows "You've reached the beginning of the chat." when hasMore is false
+        async function loadOlderMessages() {
+            if (isLoading || !hasMore) return;
+
+            isLoading = true;
+            loadingStatus.textContent = "Loading older messages...";
+
+            try {
+                const response = await fetch(`/api/messages?offset=${nextOffset}&limit=10&order=newest`);
+                if (!response.ok) {
+                    throw new Error("Failed to load messages");
+                }
+                const data = await response.json();
+
+                const previousHeight = chat.scrollHeight;
+                for (const message of data.messages) {
+                    prependMessage(message);
+                }
+                chat.scrollTop += chat.scrollHeight - previousHeight;
+
+                nextOffset = data.nextOffset;
+                hasMore = data.hasMore;
+                loadingStatus.textContent = hasMore ? "" : "You've reached the beginning of the chat.";
+            } catch (err) {
+                loadingStatus.textContent = "Could not load messages.";
+            } finally {
+                isLoading = false;
+            }
+        }
 
         // 5) Listen for "scroll" on #chat. When the user is within 100px of the TOP, call loadOlderMessages().
+        chat.addEventListener("scroll", () => {
+            if (chat.scrollTop <= 100) {
+                loadOlderMessages();
+            }
+        });
 
     </script>
 </body>
